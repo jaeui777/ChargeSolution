@@ -1,94 +1,99 @@
-# ChargeSolution : 차지해
+# 차지해 · ChargeSolution
 
-강남구 전기차 충전소의 수요 분석, 입지 최적화, 결과 시각화 프로젝트입니다.
-파일은 주요 기능별로 구분했으며, 기존 파일은 삭제하지 않았습니다. `DataSet/` 내부는 이번 정리에서 변경하지 않았습니다.
+> 서울 강남구에서 한정된 예산으로 전기차 충전소를 어디에 설치하고, 급속·완속 충전기를 각각 몇 대 배치할지 결정하는 졸업작품입니다.
 
-## 폴더 구조
+공공데이터와 시설물 위치를 **100m 격자**로 통합해 주·야간 잠재 충전 수요를 산정하고, 후보지별 설치 상한과 예산을 제약으로 적용했습니다. 저장된 **10억 원 시나리오**는 **15개 거점에 급속 35기, 완속 60기**를 배치합니다.
 
-```text
-EVProject/
-├─ DataSet/                        기존 데이터 폴더 (그대로 유지)
-├─ AI_Capstone/                    데이터 분석 및 최적화 코드
-│  ├─ collection/                  POI 수집
-│  ├─ preprocessing/               격자·공간 데이터 전처리
-│  ├─ modeling/                    수요 지수 모델링
-│  ├─ optimization/                후보지 생성 및 입지 최적화
-│  ├─ pipeline/                    전체 분석 통합 실행
-│  ├─ evaluation/                  기준 방법 비교 및 성능 지표
-│  ├─ diagnostics/                 데이터 구조 확인 및 최적화 디버깅
-│  ├─ resources/                   기존 분석 폴더에 있던 POI·주차장 데이터
-│  ├─ outputs/                     분석 결과 JSON·JS
-│  ├─ archive/experiments/         과거 scratch 실험 스크립트
-│  ├─ archive/logs/                과거 실행 로그·임시 출력
-│  ├─ .vscode/                     기존 IDE 설정
-│  └─ project_paths.py             프로젝트 공통 경로 설정
-├─ dashboard/                      지도·차트 기반 웹 대시보드
-│  ├─ index.html                   화면 진입점
-│  ├─ style.css                    화면 스타일
-│  ├─ script.js                    지도·차트·상호작용 로직
-│  ├─ *.json, *_data.js, data.js    화면에서 사용하는 결과 데이터
-│  ├─ heatmap.js                   히트맵 데이터
-│  ├─ existing_stations.js         기존 충전소 데이터
-│  ├─ index_single_file.html       기존 단일 HTML 배포본
-│  ├─ tools/build_standalone.py    CSS·JS를 포함한 단일 HTML 생성
-│  └─ archive/                     기존 script.txt·test.json 보관
-├─ docs/file_moves.json            파일별 이전 위치 → 현재 위치 목록
-└─ run_dashboard.py                대시보드 서버 실행
-```
+![강남구 주간·야간 생활인구 KDE와 선정 입지 15곳](docs/images/gangnam-siting-results.png)
 
-## 기능별 코드 안내
+그림은 저장된 [격자별 생활인구 KDE](outputs/heatmap.json)와 [설치안](outputs/data.json)으로 그렸습니다. 주·야간 색은 각각의 상대 강도를, 입지 마커의 크기는 충전기 대수를 나타냅니다.
 
-| 기능 | 파일 | 역할 |
+## 기획 배경과 문제 정의
+
+같은 강남구 안에서도 업무·상업지역의 주간 활동과 공동주택 밀집지역의 야간 활동은 다릅니다. 충전소를 계획하려면 시간대별 수요와 함께 실제로 설치를 검토할 수 있는 부지, 주차 면수, 급속·완속의 구성, 기기 비용을 고려해야 합니다.
+
+**연구 질문**은 제한된 예산에서 어떤 후보지를 선택하고 각 거점에 급속·완속을 몇 대 배치해야 잠재 수요를 효과적으로 반영할 수 있는가입니다. 이를 위해 격자 단위로 수요를 비교하고, 부지 유형과 수용 가능 대수를 함께 계산했습니다.
+
+## 데이터와 분석 흐름
+
+| 입력 자료 | 원래 단위 | 사용 목적 |
 | --- | --- | --- |
-| 수집 | `collection/collect_gangnam_poi.py` | 관심 지점(POI) 수집 및 CSV 저장 |
-| 전처리 | `preprocessing/preprocessing_phase1.py` | 초기 격자·데이터 전처리 방식 |
-| 전처리 | `preprocessing/spatial_preprocessing.py` | 공간 격자와 인구·POI·차량 데이터 결합 |
-| 전처리 | `preprocessing/update_poi_only.py` | 기존 격자의 POI 정보 갱신 |
-| 수요 분석 | `modeling/demand_index_modeling.py` | KDE·PCA 등을 이용한 수요 지수 계산 |
-| 최적화 | `optimization/siting_and_optimization.py` | 설치 후보지 생성 및 예산에 따른 최적 입지 계산 |
-| 통합 실행 | `pipeline/gangnam_ev_siting_pipeline.py` | 전처리부터 최적화·화면용 데이터 생성까지 수행 |
-| 비교 평가 | `evaluation/baseline_comparison.py` | 기준 방법과 비교하고 대시보드 비교 데이터 생성 |
-| 지표 확인 | `evaluation/calculate_real_metrics.py` | 코드에 포함된 시나리오 데이터와 후보지로 지표 계산 |
-| 점검 | `diagnostics/check_cols.py`, `inspect_data2.py`, `read_excel.py` | 데이터 열·파일 내용 확인 |
-| 디버깅 | `diagnostics/debug.py`, `debug2.py`, `debug_milp.py` | 후보지·최적화 문제 점검 |
+| 서울 생활인구 | 250m 격자·시간대 | 주간과 야간의 체류 인구 집계 |
+| 전기차 등록 현황 | 행정동 | 주거지 주변의 잠재 충전 수요 추정 |
+| 공동주택·주차장·공시지가 | 단지·시설·필지 | 주거 특성, 설치 상한, 지가 지수 구성 |
+| 시설물(POI) | 경위도 좌표 | 대형시설·교통·공공시설의 공간 분포 반영 |
+| 기존 충전소 | 경위도 좌표 | 기존 공급을 반영하는 입력 구성 |
 
-표의 코드 경로는 `AI_Capstone/` 기준입니다. 통합 파이프라인과 개별 단계 코드는 별도의 구현이므로, 동일한 결과를 보장하는 하나의 실행 체인으로 간주하지 않습니다.
+[서울 열린데이터광장 250m 생활인구](https://data.seoul.go.kr/dataList/OA-22784/S/1/datasetView.do) · [카카오 로컬 API](https://developers.kakao.com/docs/ko/local/dev-guide) · [무공해차 통합누리집](https://ev.or.kr/)
 
-## 실행 방법
-
-Python과 필요한 라이브러리가 설치된 환경에서 프로젝트 루트 기준으로 실행합니다.
-
-```powershell
-# 대시보드 서버 시작 (브라우저 자동 열림, 종료: Ctrl+C)
-python run_dashboard.py
-
-# 전체 분석 실행
-python AI_Capstone/pipeline/gangnam_ev_siting_pipeline.py
-
-# 개별 단계 실행 예시
-python AI_Capstone/preprocessing/spatial_preprocessing.py
-python AI_Capstone/modeling/demand_index_modeling.py
-python AI_Capstone/optimization/siting_and_optimization.py
-
-# 단일 HTML 배포본 재생성
-python dashboard/tools/build_standalone.py
+```mermaid
+flowchart LR
+    A[공공데이터·시설물] --> B[100m 격자에 통합]
+    B --> C[주간·야간 잠재수요 산정]
+    C --> D[부지 유형 분류·설치 상한 설정]
+    D --> E[거점과 급속·완속 대수 결정]
+    E --> F[대기 검토·JSON 및 JS 저장]
 ```
 
-주요 외부 라이브러리는 pandas, numpy, geopandas, shapely, scikit-learn, pulp, requests, pyproj, geopy, openpyxl입니다. 대시보드 서버와 HTML 빌더는 Python 표준 라이브러리를 사용합니다. 지도·차트 CDN 및 지도 경계 데이터 로딩에는 인터넷 연결이 필요합니다.
+### 1. 서로 다른 공간 단위를 100m 격자로 연결
 
-## 데이터와 결과 경로
+생활인구는 250m 격자, 전기차 등록은 동 단위, 시설물과 아파트는 점 좌표로 제공됩니다. 미터 단위 좌표계 `EPSG:5179`로 맞춘 뒤 공간 관계로 값을 할당하고, `grid_id`를 공통 키로 집계했습니다. 동별 전기차 수를 공간에 배분할 때는 공동주택의 주차 규모를 가중치로 활용했습니다.
 
-- 유지 관리 대상 분석 스크립트의 기존 `C:\AI_Capstone` 고정 경로는 `project_paths.py`의 프로젝트 상대 경로로 교체했습니다.
-- `resources/`는 원래 `AI_Capstone/`에 있던 데이터의 새 위치입니다. `DataSet/` 내부 파일을 이동한 것이 아닙니다.
-- 통합 분석에서 생성하는 `data.*`, `heatmap.*`, `existing_stations.*`는 `AI_Capstone/outputs/`로 저장됩니다.
-- `dashboard/`의 데이터는 기존 화면용 사본을 유지합니다. 분석 결과를 화면에 반영하려면 검토 후 `outputs/`의 JSON·JS 파일을 `dashboard/`로 복사하고 필요하면 단일 HTML을 다시 생성합니다. 기준 방법 비교 코드는 `dashboard/baseline_data.js`에 직접 저장합니다.
-- 기존 `dashboard/index.html`이 참조하던 `heatmap.js`가 누락되어 있어, 기존 분석 결과의 동일 파일을 복사해 보완했습니다.
-- 분석 코드는 실행 시 기존 동작대로 `DataSet/`의 전처리 CSV나 후보지 CSV를 생성·갱신할 수 있습니다. 이번 폴더 정리에서는 분석 코드를 실행하지 않았습니다.
-- `archive/experiments/`는 과거 실험 원본 보관용입니다. 당시의 고정 경로가 남아 있으며, 실행 전 경로와 입력 데이터 확인이 필요합니다. `archive/logs/`의 임시 파일도 삭제 없이 보관했습니다.
-- 초기 전처리 코드의 입력 파일 이름·하위 경로와 각 모델의 데이터 요구사항은 기존 구현을 유지했습니다. 실제 데이터와의 호환성 검증은 별도입니다.
+### 2. 주변 영향과 시간대를 반영한 잠재수요 지수
 
-## 확인 범위
+주간은 생활인구와 시설물, 야간은 생활인구와 배분 전기차·세대수를 사용했습니다. **Gaussian KDE**로 인접 격자의 영향을 반영하고, **MinMax 정규화와 PCA**로 단위가 다른 변수를 급속·완속 후보 비교에 사용할 상대 지수로 통합했습니다. 이 지수는 실제 이용량과의 비교가 필요한 잠재수요 지표입니다.
 
-파일 이동 목록과 이동 후 파일 존재 여부, 대시보드의 로컬 CSS·JS 참조, JavaScript 구문을 확인했습니다. 현재 환경에는 실행 가능한 Python 인터프리터가 없어 Python 코드 실행과 전체 분석 결과 검증은 수행하지 못했습니다.
+### 3. 설치 후보지와 충전기 대수를 함께 결정
 
-전체 파일 이동 이력은 [docs/file_moves.json](docs/file_moves.json)에서 확인할 수 있습니다.
+공영주차장, 대형시설·공공기관, 가로변 후보를 구분해 설치 상한을 설정했습니다. 학교 인접 여부와 녹지 관련 시설 비중도 후보 필터에 사용했습니다. 위치 선택은 이진변수, 충전기 대수는 정수변수로 표현해 **혼합정수선형계획(MILP)**으로 풀었습니다. 목표는 주·야간 수요 점수의 충족을 높이고 지가 및 기기 비용을 고려하는 것입니다. 배치 결과의 급속 대기시간은 **M/M/c 대기행렬**로 따로 계산했습니다.
+
+## 사용 기술
+
+| 구분 | 기술 | 적용한 이유 |
+| --- | --- | --- |
+| 데이터 처리 | Python, pandas, NumPy, openpyxl | CSV·Excel 입력 정리, 격자별 집계, 수치 계산 |
+| 공간 분석 | GeoPandas, Shapely | 좌표계 변환, 격자 생성, 포함·최근접 공간 관계 계산 |
+| 수요 지수 | scikit-learn | 가중 KDE, MinMax 정규화, 주성분분석 |
+| 입지 최적화 | PuLP, CBC | 예산과 부지별 상한을 적용해 거점 선택과 충전기 대수를 함께 계산 |
+| 시설물 수집 | Kakao Local API, requests | 시설 위치와 업체·시설 분류 조회 |
+| 결과 시각화 | JavaScript, Leaflet, Chart.js | 별도 대시보드에서 격자 강도, 선정 거점, 지표 시각화 |
+
+## 결과와 검증
+
+| 저장 시나리오 | 선정 거점 | 급속 | 완속 | 기기비 합계 |
+| --- | ---: | ---: | ---: | ---: |
+| `budget_10b` | 15곳 | 35기 | 60기 | 10억 원 |
+
+기기비 합계는 코드의 기당 단가인 급속 2,000만 원, 완속 500만 원으로 계산했습니다. 저장 결과의 입지별 설치 상한 초과는 **0건**입니다.
+
+### 전처리 총량을 검증한 이유
+
+2026년 2월 1일 정오 생활인구를 고정하고 공간 변환 단계를 검산했습니다. 250m 원자료의 합계는 **774,688.24명**, 100m 격자의 위치 포함 조인 후에는 **774,168.39명**이었습니다. 빈 격자에 300m 이내 최근접 값을 채우자 **5,116,801.51명**으로 집계되었습니다. 같은 값이 여러 격자에 복사되어 원자료의 **약 6.60배**가 된 사례입니다. 이 사례에서 **조인 전후의 인구 총량과 매핑 건수**가 전처리 품질을 확인하는 지표가 됐습니다.
+
+## 담당 작업
+
+공공기관에서 받은 CSV·Excel의 원본 범위를 확인하고, 강남구 분석에 필요한 행과 열을 선별해 공간 전처리에 사용할 입력 자료를 정리했습니다. 생활인구·전기차 등록·공동주택 자료의 집계 단위와 사용 변수를 명시해 격자별 수요 산정에 사용할 수 있도록 구성했습니다.
+
+## 저장소 구성
+
+| 경로 | 내용 |
+| --- | --- |
+| [`pipeline/`](pipeline/) | 데이터 입력부터 최적화 결과 내보내기까지의 통합 실행 |
+| [`collection/`](collection/), [`preprocessing/`](preprocessing/) | 시설물 수집과 공간 전처리 스크립트 |
+| [`modeling/`](modeling/), [`optimization/`](optimization/) | 수요 지수 산정과 후보지 최적화의 단계별 구현 |
+| [`evaluation/`](evaluation/) | 기준 방법과의 비교 및 운영 지표 계산 |
+| [`resources/`](resources/) | 시설물 목록과 주차장 입력 자료 |
+| [`outputs/`](outputs/) | 선정 입지, 시간대별 격자 강도, 기존 충전소의 JSON·JS 파일 |
+
+## 실행
+
+**저장 결과 확인** · [선정 입지와 충전기 대수](outputs/data.json) 및 [주·야간 격자 강도](outputs/heatmap.json)를 바로 확인할 수 있습니다.
+
+**통합 분석 재실행** · 원자료 CSV·Excel을 준비하고 [`project_paths.py`](project_paths.py)의 입력 위치를 확인합니다. 기본 데이터 경로는 저장소와 같은 상위 폴더의 `DataSet/`입니다. 생활인구 CSV는 `DataSet/분석용_정리데이터/2602_유동인구데이터/`에서 읽습니다. 아파트·공시지가·친환경차 등록 Excel은 `DataSet/분석용_정리데이터/`에 준비합니다. 통합 분석을 실행하면 `DataSet/`에 중간 CSV, `outputs/`에 시각화용 JSON과 JS가 저장됩니다.
+
+```bash
+python -m pip install pandas numpy geopandas shapely scikit-learn pulp openpyxl
+python pipeline/gangnam_ev_siting_pipeline.py
+```
+
+전체 원자료와 별도 대시보드 소스는 별도로 준비합니다.
