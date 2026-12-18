@@ -91,7 +91,7 @@
 <b>종합 요약</b> — 선정 거점과 급속·완속 대수, 사용 예산을 한 화면에 요약 (Chart.js)
 </td>
 <td align="center" width="50%">
-<img src="docs/images/demand_heatmap.png" alt="1단계 수요 히트맵" width="100%"><br>
+<img src="C:\Users\Administrator\Downloads alt="1단계 수요 히트맵" width="100%"><br>
 <b>1단계 잠재 수요 히트맵</b> — 100m 격자의 KDE 수요를 주간·야간으로 바꿔 보는 지도 (Leaflet.heat)
 </td>
 </tr>
