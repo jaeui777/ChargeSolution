@@ -87,21 +87,22 @@
 <table>
 <tr>
 <td align="center" width="50%">
-<img src="docs/images/dashboard_summary.png" alt="대시보드 종합" width="100%"><br>
+<img src="https://github.com/user-attachments/assets/ee151679-8ef3-42c0-9f64-3280448c3bfa" alt="대시보드 종합" width="100%"><br>
 <b>종합 요약</b> — 선정 거점과 급속·완속 대수, 사용 예산을 한 화면에 요약 (Chart.js)
 </td>
 <td align="center" width="50%">
-<img src="C:\Users\Administrator\Downloads alt="1단계 수요 히트맵" width="100%"><br>
-<b>1단계 잠재 수요 히트맵</b> — 100m 격자의 KDE 수요를 주간·야간으로 바꿔 보는 지도 (Leaflet.heat)
+<img src="https://github.com/user-attachments/assets/34f85fb7-dc68-4804-bd63-d20512caeba1" alt="1단계 수요 히트맵" width="100%"><br>
+<b>1단계 잠재 수요 히트맵</b> — 100m 격자의 KDE 수요를 주간·야간으로![Uploading 수요히트맵.png…]()
+ 바꿔 보는 지도 (Leaflet.heat)
 </td>
 </tr>
 <tr>
 <td align="center" width="50%">
-<img src="docs/images/optimal_sites.png" alt="2단계 최적 입지" width="100%"><br>
+<img src="https://github.com/user-attachments/assets/b3d96c85-c87c-43d4-b71c-073916a0dd81" alt="2단계 최적 입지" width="100%"><br>
 <b>2단계 최적 입지</b> — MILP가 고른 거점별 급속·완속 구성과 기존 충전소 위치 (Leaflet + PuLP)
 </td>
 <td align="center" width="50%">
-<img src="docs/images/validation.png" alt="3단계 서비스 품질 검증" width="100%"><br>
+<img src="https://github.com/user-attachments/assets/92ad70b8-36be-4874-a0a1-27146df24001" alt="3단계 서비스 품질 검증" width="100%"><br>
 <b>3단계 서비스 품질 검증</b> — 충전기 대수를 바꾸며 M/M/c 대기시간·가동률 확인 (JS 시뮬레이터)
 </td>
 </tr>
